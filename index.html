@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site stores · Material requests</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f0;color:#24372e;font:15px/1.5 system-ui,sans-serif}
+main,header{width:min(1150px,94%);margin:auto}
+header,.bar,.actions,.entry{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #ccd3c8;padding:18px 0;font-size:17px}
+header strong{display:flex;align-items:center;gap:10px}
+header svg{background:#154c3d;border-radius:7px;padding:6px}
+small,.muted{font-size:13px;color:#52655b}
+h1,h2,p{margin:0}
+h1{font-size:32px;letter-spacing:-1.2px}
+h2{font-size:17px;letter-spacing:-.4px}
+.intro{margin:23px 0 20px}
+.grid{display:grid;grid-template-columns:35% 1fr;gap:20px;align-items:start}
+section{min-width:0;background:white;border:1px solid #d9ded6;border-radius:10px;padding:22px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+button,select,textarea,input{font:inherit;color:inherit}
+select,input,textarea{width:100%;min-width:0;padding:10px;border:1px solid #c2cfc6;background:white;border-radius:6px;font-size:14px}
+textarea{resize:vertical;line-height:1.8;padding:12px;background:#fcfcfa;display:block;margin-bottom:6px}
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+button{background:white;border:1px solid #a6b4aa;border-radius:6px;padding:10px 15px;cursor:pointer;font-size:14px;font-weight:600}
+button:hover{background:#f0f4f0}
+button:disabled{opacity:.52;cursor:not-allowed}
+.action{background:#155b46;color:white;border-color:#155b46}
+.action:hover{background:#164835}
+:focus-visible{outline:3px solid #b87522;outline-offset:2px}
+#preview{margin-top:16px;width:100%}
+.line{display:grid;grid-template-columns: 1fr 1.45fr;gap:16px;padding:15px 0;border-bottom:1px solid #e7ebe4;align-items:center}
+.line>div{min-width:0;overflow-wrap:anywhere}
+.line strong{display:block;font-size:14px}
+.line small{display:block;margin-top:4px}
+.warn{color:#8a470b}
+.good{color:#146048}
+.bar{flex-wrap:wrap}
+#badge{background:#f6ebd0;border-radius:5px;color:#824907;font-weight:600;padding:5px 9px;font-size:12px}
+#badge.ok{background:#def0e9;color:#195a43}
+.actions{margin-top:19px}
+.actions small{max-width:55%}
+.recent{margin:20px 0 35px}
+.entry{padding-top:12px;border-top:1px solid #e7ebe4;margin-top:12px;flex-wrap:wrap}
+.entry span{flex:1}
+.entry button{padding:5px 10px}
+a{color:#155744;font-weight:600}
+#status:not(:empty){background:#e0ede5;border-left:4px solid #155b46;padding:11px 14px;margin-bottom:16px}
+#status.error:not(:empty){background:#fff0da;border-color:#924608}
+#history>p,#lines>p{margin-top:12px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.line{grid-template-columns:1fr 1.25fr}section{padding:16px}}
+@media(max-width:520px){.line{grid-template-columns:1fr;gap:7px}.actions{align-items:stretch;flex-direction:column}.actions small{max-width:none}h1{font-size:27px}.entry span{flex-basis:100%}header small{font-size:11px}}
+</style>
+<header><strong><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M2 20h20M4 20V8l8-5 8 5v12M8 20v-9h8v9M8 14h8M8 17h8"/></svg>Site stores</strong><small>Central warehouse · Demo</small></header>
+<main>
+ <div class="intro"><h1>Material requests</h1><p class="muted">Match the site message to stock, confirm the items and export a pick list.</p></div>
+ <div role="status" id="status"></div>
+ <div class="grid">
+  <section>
+   <h2>Incoming message</h2>
+   <div class="edit">
+    <div><label for="site">Site</label><select id="site"><option>East Yard</option><option>Hill Road</option><option>Lake View</option></select></div>
+    <div><label for="reference">Request ID</label><input id="reference" value="EY-204" maxlength="25"></div>
+   </div>
+   <label for="message">Materials</label>
+   <textarea id="message" rows="6" maxlength="1600" spellcheck="false">Need 12 bags OPC 53
+8 pcs TMT 12mm
+4 rolls elecric tape
+6 bags cement</textarea>
+   <small>One item per line. Use whole quantities in bags, pieces, rolls or kg.</small>
+   <button id="preview">Check catalog</button>
+  </section>
+  <section>
+   <div class="bar"><h2>Review matches</h2><span id="badge"></span></div>
+   <div id="lines"></div>
+   <div class="actions"><small id="next"></small><button id="save" class="action" disabled>Reserve stock</button></div>
+  </section>
+ </div>
+ <section class="recent">
+   <div class="bar"><h2>Reservation log</h2><small>CSV handoff · Local records</small></div>
+   <div id="history"></div>
+ </section>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+function node(tag,text,cls="") {
+  const el=document.createElement(tag);
+  el.textContent=text;
+  el.className=cls;
+  return el;
+}
+function feedback(text, error=false) {
+  get("status").textContent=text;
+  get("status").className=error?"error":"";
+}
+async function api(path,payload) {
+  const options=payload?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}:{};
+  const response=await fetch(path,options);
+  const data=await response.json();
+  if (!response.ok) throw Error(typeof data.detail==="string"?data.detail:"Use a valid request ID and one item per line.");
+  return data;
+}
+let draft=null, version=0, busy=false;
+function invalidate() {
+  draft=null;
+  version++;
+  get("save").disabled=true;
+  get("lines").replaceChildren(node("p","Check the catalog again after editing.","muted"));
+  get("badge").textContent="Edited";
+  get("badge").className="";
+  get("next").textContent="";
+}
+function update() {
+  const totals={};
+  let missing=0;
+  for (const line of draft.lines) {
+    const sku=line.select.value;
+    if (!sku) missing++;
+    else totals[sku]=(totals[sku]||0)+line.quantity;
+  }
+  const shortages=Object.keys(totals).filter(k=>totals[k]>draft.products[k].available);
+  for (const line of draft.lines) {
+    const sku=line.select.value;
+    const stock=sku && draft.products[sku].available;
+    line.note.textContent=sku?sku+" · "+stock+" available · "+totals[sku]+" requested":line.reason;
+    line.note.className=(!sku || shortages.includes(sku))?"warn":"good";
+  }
+  const ready=!missing && !shortages.length;
+  get("badge").textContent=shortages.length?"Stock shortage":missing?missing+" to review":"All lines matched";
+  get("badge").className=ready?"ok":"";
+  get("next").textContent=shortages.length?"Check quantities against available stock.":
+    missing?"Resolve every line with the site before reserving.":"Verify item, grade and quantity before reserving.";
+  get("save").disabled=!ready || busy;
+}
+async function preview() {
+  const current=++version;
+  const message=get("message").value;
+  get("save").disabled=true;
+  try {
+    const data=await api("/preview",{message});
+    if(current!==version) return;
+    draft={...data,message};
+    get("lines").replaceChildren();
+    draft.lines.forEach((line,index)=>{
+      const card=node("div","","line"), info=node("div",""), picker=node("div","");
+      info.append(node("strong",line.source),node("small",line.suggested?"Catalog suggestion":"Needs clarification",line.suggested?"good":"warn"));
+      line.select=node("select","");
+      line.select.setAttribute("aria-label","Item "+(index+1));
+      line.select.add(new Option(line.options.length?"Choose confirmed item":"Edit message to continue",""));
+      for(const sku of line.options) line.select.add(new Option(draft.products[sku].name,sku));
+      line.select.value=line.suggested||"";
+      line.select.disabled=!line.options.length;
+      line.select.onchange=update;
+      line.note=node("small","");
+      picker.append(line.select,line.note);
+      card.append(info,picker);
+      get("lines").append(card);
+    });
+    update();
+  } catch(err) { if(current===version) { invalidate(); feedback(err.message,true); } }
+}
+async function historyList() {
+  const records=await api("/reservations");
+  const history=get("history");
+  history.replaceChildren();
+  if (!records.length) history.append(node("p","Reserved requests will appear here for export.","muted"));
+  for (const r of records) {
+    const entry=node("div","","entry");
+    entry.append(node("strong",r.reference),node("span",r.site+" · "+
+      Object.entries(r.quantities).map(([sku,n])=>n+" × "+sku).join(", ")));
+    if (r.released) entry.append(node("small","Released"));
+    else {
+      const link=node("a","Download CSV");
+      link.href="/export/"+r.reference;
+      const release=node("button","Release");
+      release.onclick=async()=>{
+        if(!confirm("Return stock for "+r.reference+"? Discard any previous CSV for this request.")) return;
+        try {
+          await api("/reservations/"+r.reference+"/release",{});
+          feedback(r.reference+" released. Use a new ID for the next request.");
+          await Promise.all([historyList(),preview()]);
+        } catch(err){ feedback(err.message,true); }
+      };
+      entry.append(link,release);
+    }
+    history.append(entry);
+  }
+}
+get("save").onclick=async()=>{
+  if (!draft||busy) return;
+  const ref=get("reference").value.trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9-]{2,24}$/.test(ref)) return feedback("Use 3 to 25 letters, digits or dashes, starting with a letter.",true);
+  busy=true;
+  update();
+  try {
+    const order={message:draft.message,reference:ref,site:get("site").value,selections:draft.lines.map(l=>l.select.value)};
+    const result=await api("/reservations",order);
+    feedback(ref+(result.duplicate?" was already reserved.":" reserved. Download the CSV from the log."));
+    await historyList();
+  } catch(err) {feedback(err.message,true);}
+  finally { busy=false; await preview(); }
+};
+get("message").oninput=invalidate;
+get("preview").onclick=()=>{feedback("");preview();};
+preview();
+historyList().catch(err=>feedback(err.message,true));
+</script>
+</html>

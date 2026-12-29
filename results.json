@@ -1,0 +1,55 @@
+{
+  "word": {
+    "known": 28,
+    "correct_suggestions": 22,
+    "top_three": 23,
+    "misses": [
+      {
+        "line": "4 bags pozzolna",
+        "expected": "PPC",
+        "suggestion": null
+      },
+      {
+        "line": "5 pcs gypsm bord",
+        "expected": "GYP",
+        "suggestion": null
+      },
+      {
+        "line": "9 rolls maskng tape",
+        "expected": "MSK",
+        "suggestion": null
+      },
+      {
+        "line": "20 kgs bindng wir",
+        "expected": "BND",
+        "suggestion": null
+      },
+      {
+        "line": "3 pcs 12mm reinforcement bars",
+        "expected": "T12",
+        "suggestion": null
+      },
+      {
+        "line": "7 bags putti",
+        "expected": "PUT",
+        "suggestion": null
+      }
+    ],
+    "review_cases": 20,
+    "unsafe_suggestions": []
+  },
+  "char_wb": {
+    "known": 28,
+    "correct_suggestions": 27,
+    "top_three": 27,
+    "misses": [
+      {
+        "line": "3 pcs 12mm reinforcement bars",
+        "expected": "T12",
+        "suggestion": null
+      }
+    ],
+    "review_cases": 20,
+    "unsafe_suggestions": []
+  }
+}

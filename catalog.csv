@@ -1,0 +1,18 @@
+sku,name,unit,stock,aliases
+C53,OPC cement 53 grade,bag,60,opc 53|ordinary portland cement 53|53 grade cement
+C43,OPC cement 43 grade,bag,18,opc 43|ordinary portland cement 43|43 grade cement
+PPC,Portland pozzolana cement,bag,32,ppc cement|ppc|pozzolana
+ADH,Tile adhesive,bag,9,tile glue|tile fixing adhesive
+PUT,Wall putty,bag,36,white putty|wall filler
+T08,TMT bar 8 mm,piece,80,tmt 8mm|8mm rebar|8mm rod|8mm steel
+T12,TMT bar 12 mm,piece,45,tmt 12mm|12mm rebar|12mm rod|12mm steel
+T16,TMT bar 16 mm,piece,12,tmt 16mm|16mm rebar|16mm rod|16mm steel
+P20,PVC conduit 20 mm,piece,120,20mm electrical conduit|20mm pvc pipe
+P25,PVC conduit 25 mm,piece,47,25mm electrical conduit|25mm pvc pipe
+GYP,Gypsum board,piece,60,drywall sheet|plaster board
+PLY,Shuttering plywood,piece,10,formwork ply|shuttering ply
+ELT,Electrical insulation tape,roll,15,electric tape|insulating tape|electrical tape
+MSK,Masking tape,roll,24,painters tape|paper tape
+PTF,Thread seal tape,roll,40,plumbers tape|ptfe tape|teflon tape
+BND,Binding wire,kg,75,tie wire|steel binding wire
+NAI,Concrete nails,kg,14,masonry nails|cement nails
